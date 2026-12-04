@@ -1,0 +1,234 @@
+/* ==========================================================================
+   PCDS 3D EXPERIENCE LAYER  ·  pcds-3d.css
+   Presentation-only layer loaded AFTER pcds.css. Safe to delete (app reverts
+   to the previous look). Switch off at runtime with the "3D ON/OFF" button.
+   ========================================================================== */
+:root {
+  --p3d-violet: #9B6BFF; --p3d-blue: #4C8CFF; --p3d-cyan: #36DDF4; --p3d-mint: #38E0C0;
+  --p3d-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- ambient background canvas ----------------------------------- */
+#p3d-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: .9; }
+/* let the canvas show through the main area (pcds.css makes it opaque) */
+.pcds-app .bslib-sidebar-layout,
+.pcds-app .bslib-sidebar-layout > .main { background-color: transparent !important; }
+html.p3d-off #p3d-bg, html.p3d-lite #p3d-bg { display: none; }
+
+/* ---------- entrance animations ----------------------------------------- */
+@keyframes p3d-rise {
+  from { opacity: 0; transform: perspective(1100px) translate3d(0, 34px, -90px) rotateX(-16deg) scale(.96); filter: blur(3px); }
+  to   { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0) scale(1); filter: blur(0); }
+}
+@keyframes p3d-pop {
+  from { opacity: .0; transform: perspective(900px) translateZ(-40px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes p3d-flip {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-9deg) translateX(-18px); }
+  to   { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0); }
+}
+@keyframes p3d-sweep { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@keyframes p3d-spin { to { transform: rotateY(360deg); } }
+@keyframes p3d-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(155,107,255,.55); } 100% { box-shadow: 0 0 0 14px rgba(155,107,255,0); } }
+@keyframes p3d-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes p3d-hint { 0%,75% { opacity: .95; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes p3d-ripple { to { transform: scale(1); opacity: 0; } }
+
+html:not(.p3d-off) .p3d-rise { animation: p3d-rise .75s var(--p3d-ease) var(--p3d-d, 0ms) backwards; }
+html:not(.p3d-off) .p3d-pop  { animation: p3d-pop .35s ease-out backwards; }
+html:not(.p3d-off) .tab-content > .tab-pane.active { animation: p3d-flip .5s var(--p3d-ease) backwards; }
+html:not(.p3d-off) .tab-content { perspective: 1400px; }
+
+.p3d-sweep { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 9999; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, #E044FF, #4C8CFF, #36DDF4, transparent); box-shadow: 0 0 18px rgba(76,140,255,.8); }
+.p3d-sweep.run { animation: p3d-sweep .8s ease-out; }
+
+/* ---------- tilt + glare ------------------------------------------------- */
+html:not(.p3d-off) .p3d-tiltable { transition: transform .35s var(--p3d-ease), box-shadow .35s ease, border-color .3s ease; will-change: auto; }
+html:not(.p3d-off) .p3d-tiltable.p3d-hot {
+  transition: transform .09s linear, box-shadow .3s ease, border-color .3s ease;
+  transform: perspective(900px) rotateX(var(--p3d-rx, 0deg)) rotateY(var(--p3d-ry, 0deg)) translateZ(0) scale(1.014);
+  z-index: 3;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.07) inset,
+    0 26px 48px -12px rgba(0,0,0,.55),
+    0 0 0 1px rgba(155,125,255,.35),
+    0 0 34px rgba(110,80,255,.22) !important;
+  border-color: rgba(180,140,255,.6) !important;
+}
+html:not(.p3d-off) .p3d-tiltable.p3d-hot.p3d-flat { transform: translateY(-3px); }
+.p3d-glare {
+  position: absolute !important; inset: 0; z-index: 6 !important; pointer-events: none; border-radius: inherit; opacity: 0;
+  background: radial-gradient(circle at var(--p3d-mx, 50%) var(--p3d-my, 50%), rgba(255,255,255,.17), rgba(150,170,255,.07) 32%, transparent 58%);
+  mix-blend-mode: screen; transition: opacity .25s ease;
+}
+.p3d-hot > .p3d-glare { opacity: 1; }
+html.p3d-off .p3d-glare { display: none; }
+/* inner parallax: icons/values drift against the tilt, giving a layered depth feel */
+html:not(.p3d-off) .p3d-hot .card-icon,
+html:not(.p3d-off) .p3d-hot .metric-icon-box,
+html:not(.p3d-off) .p3d-hot .pcds-kpi-icon,
+html:not(.p3d-off) .p3d-hot .pcds-learning-card-icon,
+html:not(.p3d-off) .p3d-hot .pcds-learning-step-icon {
+  transform: translate3d(calc(var(--p3d-ry, 0deg) * 1.6), calc(var(--p3d-rx, 0deg) * -1.6), 0) scale(1.08);
+  transition: transform .12s linear;
+}
+html:not(.p3d-off) .p3d-hot .metric-value,
+html:not(.p3d-off) .p3d-hot .pcds-kpi-copy > strong,
+html:not(.p3d-off) .p3d-hot .card-title {
+  transform: translate3d(calc(var(--p3d-ry, 0deg) * .8), calc(var(--p3d-rx, 0deg) * -.8), 0);
+  transition: transform .12s linear; text-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+
+/* ---------- permanent "thickness" for every panel (no mouse needed) ------ */
+html:not(.p3d-off) .pcds-card,
+html:not(.p3d-off) .metric-card,
+html:not(.p3d-off) .pcds-kpi-card,
+html:not(.p3d-off) .pcds-panel,
+html:not(.p3d-off) .bslib-card,
+html:not(.p3d-off) .pcds-evidence-card {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.12) inset,
+    0 -1px 0 rgba(80,100,255,.14) inset,
+    0 3px 0 -1px rgba(10,14,40,.9),
+    0 14px 30px -8px rgba(0,0,0,.5),
+    0 30px 60px -28px rgba(70,50,200,.35) !important;
+}
+/* animated luminous edge on the main cards */
+html:not(.p3d-off) .pcds-card::before, html:not(.p3d-off) .metric-card::before { background-size: 220% 100%; animation: p3d-edge 7s linear infinite; }
+@keyframes p3d-edge { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+
+/* ---------- panel header with live 3D scene ----------------------------- */
+.page-intro.p3d-hero-host,
+.pcds-dashboard-heading.p3d-hero-host {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 44%); gap: 8px 26px; align-items: center;
+  padding: 22px 24px; margin-bottom: 20px; border-radius: 20px; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 88% 30%, rgba(76,140,255,.22), transparent 46%),
+    radial-gradient(ellipse at 8% 0%, rgba(150,90,255,.22), transparent 46%),
+    linear-gradient(135deg, rgba(20,24,64,.92), rgba(8,12,34,.94));
+  border: 1px solid rgba(150,160,255,.3);
+  box-shadow: 0 22px 54px -14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.pcds-dashboard-heading.p3d-hero-host { align-items: stretch; }
+.pcds-dashboard-heading.p3d-hero-host > div:first-child { grid-column: 1; align-self: center; }
+.pcds-dashboard-heading.p3d-hero-host > .pcds-heading-status { grid-column: 1; justify-self: start; align-self: end; }
+.pcds-dashboard-heading.p3d-hero-host > .p3d-stage { grid-column: 2; grid-row: 1 / span 2; }
+.p3d-hero-host > *:not(.p3d-stage) { position: relative; z-index: 2; grid-column: 1; }
+.p3d-hero-host > .d-flex, .p3d-hero-host > div[class*="badge"] { grid-column: 1; }
+.p3d-hero-host h2 { font-size: clamp(1.35rem, 2.1vw, 1.9rem); line-height: 1.15; margin-bottom: 8px; }
+.p3d-hero-host h2::after { content: ""; display: block; width: 64px; height: 3px; margin-top: 11px; border-radius: 3px;
+  background: linear-gradient(90deg, #E044FF, #4C8CFF, #36DDF4); box-shadow: 0 0 14px rgba(120,110,255,.7); }
+
+.p3d-stage {
+  position: relative; grid-column: 2; grid-row: 1 / span 6; align-self: stretch; min-height: 210px; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, rgba(110,80,255,.2), transparent 62%), linear-gradient(180deg, rgba(5,8,26,.7), rgba(8,12,36,.55));
+  border: 1px solid rgba(130,150,255,.28); box-shadow: inset 0 0 40px rgba(60,80,255,.12), 0 10px 30px -10px rgba(0,0,0,.6);
+  cursor: grab; touch-action: pan-y; z-index: 2;
+}
+.p3d-stage.is-dragging { cursor: grabbing; }
+.p3d-stage.is-hovering .p3d-canvas { cursor: help; }
+.p3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.p3d-stage-tag { position: absolute; left: 12px; top: 10px; display: flex; align-items: center; gap: 7px; font-size: .58rem; font-weight: 800; letter-spacing: .16em; color: #7BE4F5; pointer-events: none; }
+.p3d-live { width: 7px; height: 7px; border-radius: 50%; background: #38E0C0; box-shadow: 0 0 10px #38E0C0; animation: p3d-pulse-ring 1.8s ease-out infinite; }
+.p3d-stage.is-paused .p3d-live { background: #F4B860; box-shadow: none; animation: none; }
+.p3d-stage-cap { position: absolute; left: 12px; right: 90px; top: 27px; font-size: .64rem; line-height: 1.4; color: #9FB0DD; pointer-events: none; }
+.p3d-stage-tools { position: absolute; right: 9px; top: 8px; display: flex; gap: 6px; z-index: 3; }
+.p3d-tool { width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border-radius: 8px; font-size: .68rem; color: #C7D4FF;
+  background: rgba(20,28,70,.75); border: 1px solid rgba(140,160,255,.35); cursor: pointer; position: relative; overflow: hidden; transition: transform .15s ease, background .15s ease, box-shadow .15s ease; }
+.p3d-tool:hover { background: rgba(80,70,200,.55); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+.p3d-tool:active { transform: translateY(1px); }
+.p3d-stage-hint { position: absolute; right: 12px; bottom: 9px; background: rgba(8,12,34,.85); padding: 3px 8px; border-radius: 6px; animation: p3d-hint 6s ease forwards; font-size: .56rem; letter-spacing: .04em; color: #7F90C2; pointer-events: none; opacity: .85; transition: opacity .3s ease; }
+.p3d-stage.is-dragging .p3d-stage-hint { opacity: 0; }
+.p3d-corner { position: absolute; width: 12px; height: 12px; border: 0 solid rgba(120,160,255,.6); pointer-events: none; }
+.p3d-corner.tl { left: 6px; top: 6px; border-width: 1px 0 0 1px; } .p3d-corner.tr { right: 6px; top: 6px; border-width: 1px 1px 0 0; }
+.p3d-corner.bl { left: 6px; bottom: 6px; border-width: 0 0 1px 1px; } .p3d-corner.br { right: 6px; bottom: 6px; border-width: 0 1px 1px 0; }
+html.p3d-off .p3d-stage { display: none; }
+html.p3d-off .page-intro.p3d-hero-host, html.p3d-off .pcds-dashboard-heading.p3d-hero-host { display: block; }
+
+@media (max-width: 900px) {
+  .page-intro.p3d-hero-host, .pcds-dashboard-heading.p3d-hero-host { grid-template-columns: 1fr; }
+  .p3d-stage, .pcds-dashboard-heading.p3d-hero-host > .p3d-stage { grid-column: 1; grid-row: auto; min-height: 190px; }
+  .p3d-stage-cap { right: 12px; top: 40px; }
+}
+
+/* ---------- sidebar: 3D brand coin + pressable nav ----------------------- */
+html:not(.p3d-off) .brand-mark { perspective: 400px; animation: p3d-spin 9s linear infinite; transform-style: preserve-3d; }
+html:not(.p3d-off) .brand-mark i, html:not(.p3d-off) .brand-mark svg { backface-visibility: visible; }
+html:not(.p3d-off) .sidebar .nav-pills .nav-link {
+  transform-origin: left center; transition: transform .25s var(--p3d-ease), background .2s ease, box-shadow .25s ease, border-color .2s ease !important;
+}
+html:not(.p3d-off) .sidebar .nav-pills .nav-link:hover {
+  transform: perspective(600px) translateX(5px) rotateY(-7deg) translateZ(8px);
+  box-shadow: 0 10px 22px -8px rgba(0,0,0,.6), 0 0 22px rgba(120,90,255,.2), inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+html:not(.p3d-off) .sidebar .nav-pills .nav-link.active {
+  transform: perspective(600px) translateX(4px) translateZ(10px);
+  box-shadow: 0 12px 26px -8px rgba(80,60,220,.7), 0 0 28px rgba(140,90,255,.35), inset 0 1px 0 rgba(255,255,255,.25), inset 3px 0 0 #36DDF4 !important;
+}
+html:not(.p3d-off) .sidebar .nav-link i { transition: transform .3s var(--p3d-ease); }
+html:not(.p3d-off) .sidebar .nav-link:hover i { transform: translateZ(14px) scale(1.2) rotate(-8deg); }
+html:not(.p3d-off) .sidebar .dropdown-menu { transform-origin: top; animation: p3d-flip .35s var(--p3d-ease); }
+
+/* ---------- workflow tracker: 3D coins ----------------------------------- */
+html:not(.p3d-off) .workflow-step { transition: transform .3s var(--p3d-ease); }
+html:not(.p3d-off) .workflow-step:hover { transform: perspective(500px) translateY(-4px) rotateX(10deg); }
+html:not(.p3d-off) .workflow-number { box-shadow: 0 4px 0 rgba(8,10,30,.9), 0 10px 18px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.3); transition: transform .35s var(--p3d-ease); }
+html:not(.p3d-off) .workflow-step:hover .workflow-number { transform: rotateY(180deg); }
+html:not(.p3d-off) .workflow-step.active .workflow-number { animation: p3d-pulse-ring 2s ease-out infinite, p3d-float 3s ease-in-out infinite; }
+html:not(.p3d-off) .workflow-step.complete .workflow-number { box-shadow: 0 4px 0 rgba(6,60,56,.95), 0 10px 18px -4px rgba(0,0,0,.6), 0 0 16px rgba(40,214,162,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+
+/* ---------- buttons: pressable keys + ripple ----------------------------- */
+html:not(.p3d-off) .pcds-app .btn:not(.btn-close):not(.btn-link):not(.p3d-tool) {
+  position: relative; overflow: hidden; transform: translateY(0);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, filter .2s ease;
+  box-shadow: 0 3px 0 rgba(6,8,28,.85), 0 9px 18px -6px rgba(0,0,0,.55);
+}
+html:not(.p3d-off) .pcds-app .btn:not(.btn-close):not(.btn-link):not(.p3d-tool):hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 5px 0 rgba(6,8,28,.85), 0 16px 26px -8px rgba(100,70,255,.45); }
+html:not(.p3d-off) .pcds-app .btn:not(.btn-close):not(.btn-link):not(.p3d-tool):active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgba(6,8,28,.85), 0 3px 8px -4px rgba(0,0,0,.6); }
+.p3d-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); transform: scale(0); animation: p3d-ripple .65s ease-out forwards; }
+
+/* ---------- tabs: raised 3D tab keys -------------------------------------- */
+html:not(.p3d-off) .pcds-app .nav-tabs .nav-link { transition: transform .25s var(--p3d-ease), background .2s ease, box-shadow .2s ease; transform-origin: bottom center; }
+html:not(.p3d-off) .pcds-app .nav-tabs .nav-link:hover { transform: perspective(500px) translateY(-3px) rotateX(12deg); }
+html:not(.p3d-off) .pcds-app .nav-tabs .nav-link.active { box-shadow: 0 -6px 18px -6px rgba(140,90,255,.55), inset 0 2px 0 rgba(255,255,255,.18); }
+
+/* ---------- tables & inputs ------------------------------------------------ */
+html:not(.p3d-off) .pcds-app table.dataTable tbody tr, html:not(.p3d-off) .pcds-app .table tbody tr { transition: background .2s ease, box-shadow .2s ease; }
+html:not(.p3d-off) .pcds-app table.dataTable tbody tr:hover, html:not(.p3d-off) .pcds-app .table tbody tr:hover {
+  background: rgba(110,90,255,.2) !important; box-shadow: inset 3px 0 0 #36DDF4, 0 6px 16px -8px rgba(0,0,0,.6);
+}
+html:not(.p3d-off) .pcds-app .form-control, html:not(.p3d-off) .pcds-app .form-select { transition: transform .2s var(--p3d-ease), box-shadow .25s ease, border-color .2s ease; }
+html:not(.p3d-off) .pcds-app .form-control:focus, html:not(.p3d-off) .pcds-app .form-select:focus { transform: translateY(-1px); box-shadow: 0 10px 22px -10px rgba(76,140,255,.7), 0 0 0 3px rgba(76,140,255,.22) !important; }
+
+/* ---------- progress bars: glowing, gently shimmering --------------------- */
+html:not(.p3d-off) .progress-bar, html:not(.p3d-off) .pcds-progress-fill { position: relative; overflow: hidden; }
+html:not(.p3d-off) .progress-bar::after, html:not(.p3d-off) .pcds-progress-fill::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-100%); animation: p3d-shimmer 2.4s linear infinite;
+}
+@keyframes p3d-shimmer { to { transform: translateX(100%); } }
+
+/* ---------- top bar chips + 3D switch -------------------------------------- */
+html:not(.p3d-off) .status-chip { transition: transform .25s var(--p3d-ease), box-shadow .25s ease; }
+html:not(.p3d-off) .status-chip:hover { transform: perspective(400px) translateY(-2px) rotateX(10deg); box-shadow: 0 10px 18px -6px rgba(0,0,0,.6); }
+.p3d-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 9px; cursor: pointer; font-size: .72rem; font-weight: 800; letter-spacing: .08em;
+  color: #BFE9FF; background: linear-gradient(145deg, rgba(40,60,140,.55), rgba(20,30,80,.6)); border: 1px solid rgba(110,170,255,.45);
+  box-shadow: 0 3px 0 rgba(6,8,28,.85), 0 8px 16px -6px rgba(0,0,0,.5); transition: transform .15s ease, box-shadow .2s ease; }
+.p3d-toggle:hover { transform: translateY(-2px); } .p3d-toggle:active { transform: translateY(2px); box-shadow: none; }
+.p3d-toggle[aria-pressed="false"] { color: #9AA7CF; border-color: rgba(140,150,190,.35); background: rgba(30,36,70,.5); }
+.p3d-toggle i { color: #36DDF4; } .p3d-toggle[aria-pressed="false"] i { color: #7F8AB5; }
+
+/* ---------- Learning Center: real 3D hero + deeper cards ------------------ */
+html:not(.p3d-off) .pcds-learning-hero { perspective: 1200px; }
+html:not(.p3d-off) .pcds-learning-hero-visual { transform-style: preserve-3d; transform: perspective(1000px) rotateX(var(--p3d-rx, 0deg)) rotateY(var(--p3d-ry, 0deg)); transition: transform .25s ease-out; }
+html:not(.p3d-off) .pcds-learning-hero-visual .pcds-learning-core { transform: translateZ(70px); }
+html:not(.p3d-off) .pcds-learning-hero-visual .pcds-learning-node { transform: translateZ(45px); }
+html:not(.p3d-off) .pcds-learning-path-card, html:not(.p3d-off) .pcds-learning-model-card, html:not(.p3d-off) .pcds-learning-simulation-card { box-shadow: 0 3px 0 -1px rgba(8,10,30,.9), 0 18px 34px -12px rgba(0,0,0,.55); }
+
+/* ---------- reduced motion / touch ----------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .p3d-rise, .p3d-pop, .tab-pane.active, .brand-mark, .workflow-number, .progress-bar::after, .pcds-progress-fill::after, .p3d-sweep.run { animation: none !important; }
+  .p3d-tiltable.p3d-hot { transform: none !important; }
+}
+@media (pointer: coarse) { .p3d-glare { display: none; } .p3d-stage-hint { display: none; } }

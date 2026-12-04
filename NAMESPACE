@@ -1,0 +1,11 @@
+# Hand-maintained NAMESPACE
+export(run_pcds)
+export(pcds_app)
+export(pcds_fit_cdm)
+import(shiny)
+import(bslib)
+importFrom(DT, DTOutput, renderDT, datatable, formatRound, formatPercentage)
+importFrom(grDevices, colorRampPalette, rgb)
+importFrom(graphics, abline, axis, barplot, box, grid, image, legend, lines, par, plot.new, rect, segments, text)
+importFrom(stats, as.formula, binomial, coef, complete.cases, cor, glm, lm, na.omit, p.adjust, plogis, pnorm, rbinom, sd, setNames, var)
+importFrom(utils, capture.output, head, read.csv, sessionInfo, write.csv)

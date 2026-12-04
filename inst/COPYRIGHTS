@@ -1,0 +1,9 @@
+PCDStudio is released under the MIT license (see LICENSE), copyright (c) 2026
+Siti Nurjanah, Samsul Hadi, and Haryanto.
+
+Bundled third-party software
+----------------------------
+inst/app/www/mathjax/tex-svg-full.js
+  MathJax 3.2.1, copyright (c) 2009-2022 The MathJax Consortium.
+  Licensed under the Apache License, Version 2.0:
+  https://www.apache.org/licenses/LICENSE-2.0

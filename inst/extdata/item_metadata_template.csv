@@ -1,0 +1,21 @@
+Item_ID,Item_Code,Physics_Topic,Target_Misconception,Item_Format,Cognitive_Level,Key_Answer
+Item_01,MECH_KIN_01,1D Kinematics,"Velocity vs Acceleration Sign Confusion",Multiple-Choice (4-Option),Conceptual Comprehension,B
+Item_02,MECH_DYN_01,Newton's First Law,"Impetus Fallacy (Force needed for constant v)",Multiple-Choice (4-Option),Conceptual Comprehension,C
+Item_03,MECH_INT_01,Newton's Third Law,"Mass-dependent Interaction Force Fallacy",Multiple-Choice (4-Option),Analytical Application,A
+Item_04,MECH_NRG_01,Energy Conservation,"Dissipative vs Conservative Force Confusion",Multiple-Choice (4-Option),Analytical Application,D
+Item_05,MECH_KD_01,Kinematics-Dynamics,"Constant Acceleration under Net Constant Force",Multiple-Choice (4-Option),Problem Solving,B
+Item_06,MECH_KI_01,Kinematics-Interaction,"Free-Fall Reaction Pairs",Multiple-Choice (4-Option),Conceptual Reasoning,C
+Item_07,MECH_KE_01,Kinematics-Energy,"Work-Energy Theorem in Accelerated Motion",Multiple-Choice (4-Option),Quantitative Reasoning,A
+Item_08,MECH_DI_01,Dynamics-Interaction,"Normal Force Equality on Inclined Planes",Multiple-Choice (4-Option),Analytical Reasoning,B
+Item_09,MECH_DE_01,Dynamics-Energy,"Power Delivered by Variable Force",Multiple-Choice (4-Option),Quantitative Reasoning,D
+Item_10,MECH_IE_01,Interaction-Energy,"Frictional Work in Sliding Blocks",Multiple-Choice (4-Option),Problem Solving,C
+Item_11,MECH_KDI_01,Kin-Dyn-Int,"Coupled Elevator Tension and Apparent Weight",Multiple-Choice (4-Option),Multi-Step Analysis,A
+Item_12,MECH_KDE_01,Kin-Dyn-Energy,"Stopping Distance with Friction and Braking",Multiple-Choice (4-Option),Multi-Step Analysis,C
+Item_13,MECH_KIE_01,Kin-Int-Energy,"Inelastic Collision on Curved Track",Multiple-Choice (4-Option),Synthesis,B
+Item_14,MECH_DIE_01,Dyn-Int-Energy,"Atwood Machine with Frictionless Pulley",Multiple-Choice (4-Option),Synthesis,D
+Item_15,MECH_ALL_01,Integrated Mechanics,"Roller Coaster Loop Stability and Normal Force",Multiple-Choice (4-Option),Complex Evaluation,A
+Item_16,MECH_KD_02,Kinematics-Dynamics,"Parabolic Trajectory Force Vector Decomposition",Multiple-Choice (4-Option),Conceptual Reasoning,C
+Item_17,MECH_DI_02,Dynamics-Interaction,"Two-Block Stack under Horizontal Push",Multiple-Choice (4-Option),Analytical Reasoning,B
+Item_18,MECH_IE_02,Interaction-Energy,"Spring Compression with Surface Friction",Multiple-Choice (4-Option),Problem Solving,A
+Item_19,MECH_KIE_02,Kin-Int-Energy,"Ballistic Pendulum Velocity and Swing Height",Multiple-Choice (4-Option),Synthesis,D
+Item_20,MECH_ALL_02,Integrated Mechanics,"Complex Multi-Stage Incline Collision System",Multiple-Choice (4-Option),Complex Evaluation,B

@@ -1,0 +1,47 @@
+Package: PCDStudio
+Type: Package
+Title: Physics Cognitive Diagnostic Studio: A Shiny Workflow for Cognitive Diagnosis Modeling
+Version: 1.0.0
+Authors@R: c(
+    person("Siti", "Nurjanah", role = c("aut", "cre"),
+           email = "siiitinurjanah@gmail.com"),
+    person("Samsul", "Hadi", role = c("aut", "ths")),
+    person("Haryanto", role = c("aut", "ths")),
+    person("MathJax Consortium", role = c("ctb", "cph"),
+           comment = "bundled MathJax 3.2.1 library (inst/app/www/mathjax), Apache License 2.0"))
+Description: A graphical, step-by-step workflow for cognitive diagnostic
+    assessment in science education. The 'shiny' application covers response
+    data screening, attribute specification, Q-matrix development, empirical
+    Q-matrix validation, estimation of six cognitive diagnosis models (DINA,
+    DINO, G-DINA, A-CDM, LLM and LCDM), model and item evaluation, individual
+    diagnostic reporting with bilingual (English/Indonesian) interpretation,
+    and replication materials. Models are estimated with the 'GDINA' package
+    (Ma and de la Torre, 2020, <doi:10.18637/jss.v093.i14>); an independent
+    marginal maximum likelihood EM engine is included as a cross-validated
+    reference and fallback, with optional multiple starts.
+License: MIT + file LICENSE
+URL: https://github.com/sitinurjanahPEP/PCDStudio
+BugReports: https://github.com/sitinurjanahPEP/PCDStudio/issues
+Encoding: UTF-8
+Language: en-US
+Depends: R (>= 4.1.0)
+Imports:
+    bslib (>= 0.5.0),
+    DT,
+    GDINA,
+    graphics,
+    grDevices,
+    shiny (>= 1.7.0),
+    stats,
+    tools,
+    utils
+Suggests:
+    CDM,
+    digest,
+    ggplot2,
+    htmltools,
+    MASS,
+    openxlsx,
+    readxl,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
