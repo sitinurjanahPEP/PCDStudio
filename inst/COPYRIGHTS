@@ -7,3 +7,19 @@ inst/app/www/mathjax/tex-svg-full.js
   MathJax 3.2.1, copyright (c) 2009-2022 The MathJax Consortium.
   Licensed under the Apache License, Version 2.0:
   https://www.apache.org/licenses/LICENSE-2.0
+
+Bundled data
+------------
+inst/extdata/fci_sphere.csv
+  Force Concept Inventory responses (497 students, 30 items) from the SPHERE data set:
+  Santoso, P. H., et al. (2024). SPHERE: Students' performance dataset of conceptual
+  understanding, scientific ability, and learning attitude in physics education research
+  (PER) (Version 1). Mendeley Data. https://doi.org/10.17632/88d7m2fv7p.1
+  Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  The file is unchanged except for its name.
+
+inst/extdata/fci_qmatrix_le2025.csv
+  Q-matrix transcribed from Table IX of Le, V., Nissen, J. M., Tang, X., Zhang, Y.,
+  Mehrabi, A., Morphew, J. W., Chang, H. H., & Van Dusen, B. (2025). Applying cognitive
+  diagnostic models to mechanics concept inventories. Physical Review Physics Education
+  Research, 21(1), 010103. https://doi.org/10.1103/PhysRevPhysEducRes.21.010103

@@ -1343,7 +1343,8 @@ pcds_fit_cdm <- function(dat, Q, model = c("DINA", "DINO", "G-DINA", "A-CDM", "L
         model = unname(gdina_model_map[[model]]),
         # [PATCH] 'linkfunc' removed: GDINA only uses it for model = "UDF". Passing
         # linkfunc = "identity" made model = "LLM" return the A-CDM solution.
-        control = list(maxitr = max_iter, conv.crit = tol)
+        control = list(maxitr = max_iter, conv.crit = tol),
+        verbose = 0  # [PATCH 1.1.0] no per-iteration console output
       )
     }, error = function(e) e)
 

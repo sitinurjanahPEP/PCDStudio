@@ -1,0 +1,209 @@
+---
+title: "Validation and simulation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Validation and simulation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
+vf <- function(f) read.csv(system.file("validation", f, package = "PCDStudio"))
+```
+
+This vignette documents the evidence behind PCDStudio's estimates and
+diagnostics. GDINA (Ma & de la Torre, 2020) is the default estimation engine.
+PCDStudio also contains a native EM engine written in base R, which serves as
+an independent reference implementation; the comparisons below establish that
+both engines give the same solutions. All tables are read from result files
+installed with the package (`system.file("validation", package = "PCDStudio")`);
+the scripts that produced them are in the GitHub repository.
+
+## 1. Agreement with established packages
+
+### Log-likelihoods and classifications
+
+The native engine was compared with the CDM package (George et al., 2016) for
+all six models on the ECPE data (Templin & Hoffman, 2013; 2,922 examinees,
+28 items, 3 attributes) and on data simulated from each model (1,000
+examinees, 20 items, 4 attributes).
+
+```{r bench}
+b <- vf("benchmark_native_vs_cdm.csv")
+nf <- b[b$dataset != "FracSub", ]
+agg <- do.call(rbind, lapply(split(nf, nf$dataset), function(d) data.frame(
+  Data = d$dataset[1], Models = nrow(d),
+  `Max abs. diff. logLik` = max(abs(d$dLL)),
+  `Max abs. diff. item prob.` = format(max(d$max_abs_dP), scientific = FALSE),
+  `Min. MAP agreement` = min(d$MAP_agreement),
+  check.names = FALSE)))
+knitr::kable(agg, row.names = FALSE, digits = 4,
+             caption = "Native engine vs. CDM, by data set (six models each)")
+```
+
+Across `r nrow(nf)` model fits, the largest absolute difference in
+log-likelihood was `r round(max(abs(nf$dLL)), 4)`, item response probabilities
+differed by at most `r format(max(nf$max_abs_dP), scientific = FALSE)`, and examinees received the same
+maximum a posteriori profile in at least `r round(100 * min(nf$MAP_agreement), 1)`
+percent of cases. The log-likelihood never decreased between EM iterations
+(`r sum(nf$LL_decreases)` decreases in total).
+
+### A case with several local maxima
+
+The fraction subtraction data (536 examinees, 20 items, 8 attributes, 256
+latent classes) behave differently:
+
+```{r fracsub}
+fs <- b[b$dataset == "FracSub", c("model", "LL_CDM", "LL_PCDS", "dLL", "MAP_agreement")]
+names(fs) <- c("Model", "logLik CDM", "logLik native", "Difference", "MAP agreement")
+knitr::kable(fs, row.names = FALSE, digits = c(0, 1, 1, 1, 3))
+```
+
+For G-DINA, LLM and LCDM the native engine reached a higher log-likelihood
+than CDM; for A-CDM it reached a lower one. With about two examinees per latent
+class, the likelihood has several local maxima, and each program stops at the
+one its starting values lead to. This is a property of the data and model, not
+of either program. The native engine flags such cases in `diagnostic_notes`
+when there are fewer than 20 examinees per latent class, and `n_starts`
+requests additional random starts.
+
+### Standard errors
+
+Native standard errors are computed from the outer product of gradients and
+were compared with GDINA's `SE.type = 2` (same method) and `SE.type = 3`.
+
+```{r se}
+s <- vf("se_native_vs_gdina.csv")
+s <- s[, c("dataset", "model", "median_ratio_SE00_vs_t2", "median_ratio_SE11_vs_t2",
+           "median_ratio_SE00_vs_t3", "median_ratio_SE11_vs_t3", "max_abs_dP")]
+names(s) <- c("Data", "Model", "P(0..0) vs type 2", "P(1..1) vs type 2",
+              "P(0..0) vs type 3", "P(1..1) vs type 3", "Max abs. diff. item prob.")
+s[[7]] <- format(s[[7]], scientific = FALSE)
+knitr::kable(s, row.names = FALSE, digits = 3,
+             caption = "Median ratio of native to GDINA standard errors")
+```
+
+Native standard errors equal GDINA's `SE.type = 2` (median ratios
+`r min(unlist(s[, 3:4]))` to `r max(unlist(s[, 3:4]))`). They are 1 to 6
+percent smaller than `SE.type = 3`, which also accounts for uncertainty in the
+latent class proportions.
+
+## 2. Study 1: recovery, classification and model comparison
+
+**Design.** Generating model (DINA, A-CDM, G-DINA) by sample size (500, 1,000,
+2,000) by item quality (high: P(0..0) = .10 and P(1..1) = .90; low: .25 and
+.75), with 100 replications per condition. K = 4 correlated attributes
+(correlation .5, prevalence .5), J = 20 items (8 measuring one attribute, 8 two,
+4 three). Each data set was fitted with DINA, A-CDM and G-DINA using the native
+engine at default settings, and the likelihood ratio tests used the package
+function `pcds_nested_lrt()`. Monte Carlo standard errors (MCSE) are given in
+the result files.
+
+Of 5,400 fits, none failed, none showed a decrease in log-likelihood, and one
+did not converge within 5,000 iterations (G-DINA on DINA data, N = 500, low
+quality).
+
+### Parameter recovery and classification
+
+```{r t1}
+t1 <- vf("sim_table1_recovery_classification.csv")
+t1 <- t1[, c("Generating", "N", "Quality", "Bias_P", "RMSE_P", "RMSE_pi", "PAR", "AAR")]
+names(t1) <- c("Model", "N", "Quality", "Bias item prob.", "RMSE item prob.",
+               "RMSE class prop.", "Pattern accuracy", "Attribute accuracy")
+knitr::kable(t1, row.names = FALSE, digits = 3,
+             caption = "Generating model fitted to its own data")
+```
+
+Item probabilities were recovered without bias, and RMSE fell roughly with the
+square root of N. Classification accuracy depended mainly on item quality.
+
+### Likelihood ratio tests
+
+Rejection rates at alpha = .05. Cells where the reduced model generated the
+data are Type I error rates; the others are power.
+
+```{r t2}
+t2 <- vf("sim_table2_lrt_rejection.csv")
+t2 <- t2[, c("Generating", "N", "Quality", "DINA_vs_GDINA", "DINA_role",
+             "ACDM_vs_GDINA", "ACDM_role")]
+names(t2) <- c("Model", "N", "Quality", "DINA vs G-DINA", "Role",
+               "A-CDM vs G-DINA", "Role ")
+knitr::kable(t2, row.names = FALSE, digits = 2)
+```
+
+Power was high, but with low item quality the Type I error exceeded the
+nominal level: at N = 500 it reached .19 for DINA and .47 for A-CDM. This
+agrees with Sorrel et al. (2017). For this reason `pcds_nested_lrt()` adds a
+caution when fewer than 1,000 examinees are analyzed.
+
+### Information criteria
+
+```{r t3}
+t3 <- vf("sim_table3_ic_selection.csv")
+t3 <- t3[, c("Generating", "N", "Quality", "AIC_correct", "BIC_correct")]
+names(t3) <- c("Model", "N", "Quality", "AIC correct", "BIC correct")
+knitr::kable(t3, row.names = FALSE, digits = 2,
+             caption = "Proportion of replications in which the criterion chose the generating model")
+```
+
+BIC favored the simpler model when item quality was low: it never chose
+G-DINA when G-DINA generated low-quality data. AIC and the likelihood ratio
+test err in the opposite direction, so reporting both kinds of evidence is
+advisable.
+
+## 3. Study 2: multiple starting values with sparse data
+
+**Design.** G-DINA and A-CDM data with K = 6 attributes (64 latent classes),
+J = 30 low-quality items, and N = 300 (about 4.7 examinees per class) or 1,000
+(about 15.6). Each data set was fitted with 10 starts; start 1 is the default
+single-start solution. Replications: 30 per condition for G-DINA, 12 for A-CDM.
+
+```{r t4}
+t4 <- vf("sim_table4_multistart_sparse.csv")
+t4 <- t4[, c("Model", "N", "Examinees_per_class", "R", "Pct_single_start_not_best",
+             "Mean_LL_gain", "PAR_single", "PAR_best", "RMSE_P_single", "RMSE_P_best")]
+names(t4) <- c("Model", "N", "Per class", "Reps", "Single start not best",
+               "Mean logLik gain", "Pattern acc. single", "Pattern acc. best",
+               "RMSE single", "RMSE best")
+knitr::kable(t4, row.names = FALSE, digits = 3)
+```
+
+With G-DINA at N = 300, additional starts found a higher log-likelihood in 87
+percent of replications, but classification accuracy and recovery did not
+improve. Multiple starts are useful to check whether a solution is stable;
+they do not replace an adequate sample or a simpler model. PCDStudio therefore
+reports how many starts reached the best solution.
+
+## 4. Cross-engine check on real data
+
+The FCI example of the "Getting started" vignette was fitted with both
+engines. For the identified two-attribute Q-matrix, log-likelihoods agreed
+within 0.02 for all six models, and DINA item parameters and class proportions
+were identical to four decimals.
+
+```{r fci}
+f <- vf("fci_model_fit_gdina.csv")
+f <- f[f$Q == "Q2" & f$sample == "no_allzero", c("model", "logLik", "npar", "AIC", "BIC")]
+knitr::kable(f, row.names = FALSE, digits = 1,
+             caption = "FCI, 458 students, two-attribute Q-matrix, GDINA engine")
+```
+
+## References
+
+George, A. C., Robitzsch, A., Kiefer, T., Gross, J., & Unlu, A. (2016). The R
+package CDM for cognitive diagnosis models. *Journal of Statistical Software,
+74*(2), 1-24. https://doi.org/10.18637/jss.v074.i02
+
+Ma, W., & de la Torre, J. (2020). GDINA: An R package for cognitive diagnosis
+modeling. *Journal of Statistical Software, 93*(14), 1-26.
+https://doi.org/10.18637/jss.v093.i14
+
+Sorrel, M. A., Abad, F. J., Olea, J., de la Torre, J., & Barrada, J. R. (2017).
+Inferential item-fit evaluation in cognitive diagnosis modeling. *Applied
+Psychological Measurement, 41*(8), 614-631.
+https://doi.org/10.1177/0146621617707510
+
+Templin, J., & Hoffman, L. (2013). Obtaining diagnostic classification model
+estimates using Mplus. *Educational Measurement: Issues and Practice, 32*(2),
+37-50. https://doi.org/10.1111/emip.12010

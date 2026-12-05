@@ -1,0 +1,17 @@
+"sample","Q","reduced","full","G2","df","p"
+"all","Q3","DINA","G-DINA",35.451,12,4e-04
+"all","Q3","DINO","G-DINA",29.909,12,0.0029
+"all","Q3","A-CDM","G-DINA",14.641,6,0.0232
+"all","Q3","LLM","LCDM",15.051,6,0.0199
+"all","Q2","DINA","G-DINA",35.552,10,1e-04
+"all","Q2","DINO","G-DINA",29.979,10,9e-04
+"all","Q2","A-CDM","G-DINA",15.698,5,0.0078
+"all","Q2","LLM","LCDM",16.026,5,0.0068
+"no_allzero","Q3","DINA","G-DINA",26.944,12,0.0079
+"no_allzero","Q3","DINO","G-DINA",36.528,12,3e-04
+"no_allzero","Q3","A-CDM","G-DINA",17.43,6,0.0078
+"no_allzero","Q3","LLM","LCDM",18.739,6,0.0046
+"no_allzero","Q2","DINA","G-DINA",27.064,10,0.0025
+"no_allzero","Q2","DINO","G-DINA",36.606,10,1e-04
+"no_allzero","Q2","A-CDM","G-DINA",18.569,5,0.0023
+"no_allzero","Q2","LLM","LCDM",18.571,5,0.0023

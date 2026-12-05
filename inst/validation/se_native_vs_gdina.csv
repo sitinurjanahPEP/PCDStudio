@@ -1,0 +1,13 @@
+"dataset","model","n_items","n_items_compared","median_ratio_SE00_vs_t2","median_ratio_SE11_vs_t2","median_ratio_SE00_vs_t3","median_ratio_SE11_vs_t3","max_abs_dP"
+"ECPE","A-CDM",28,28,1,1,0.985,0.983,1e-04
+"Sim_GDINA_N2000","A-CDM",18,18,1,1,0.981,0.955,1e-04
+"ECPE","DINA",28,28,1,0.999,0.983,0.989,2e-04
+"Sim_GDINA_N2000","DINA",18,18,1,1.001,0.969,0.983,0
+"ECPE","DINO",28,28,0.999,1.001,0.99,0.981,1e-04
+"Sim_GDINA_N2000","DINO",18,18,1,1,0.98,0.937,0
+"ECPE","G-DINA",28,25,1.002,1,0.986,0.987,0
+"Sim_GDINA_N2000","G-DINA",18,18,1.001,0.999,0.987,0.984,0
+"ECPE","LCDM",28,25,1,1,0.985,0.987,1e-04
+"Sim_GDINA_N2000","LCDM",18,18,1.001,0.999,0.987,0.984,0
+"ECPE","LLM",28,28,1,0.999,0.986,0.981,1e-04
+"Sim_GDINA_N2000","LLM",18,18,1,0.999,0.982,0.952,1e-04

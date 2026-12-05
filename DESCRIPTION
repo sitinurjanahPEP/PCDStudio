@@ -1,7 +1,7 @@
 Package: PCDStudio
 Type: Package
 Title: Physics Cognitive Diagnostic Studio: A Shiny Workflow for Cognitive Diagnosis Modeling
-Version: 1.0.3
+Version: 1.1.0
 Authors@R: c(
     person("Siti", "Nurjanah", role = c("aut", "cre"),
            email = "siiitinurjanah@gmail.com"),
@@ -40,8 +40,11 @@ Suggests:
     digest,
     ggplot2,
     htmltools,
+    knitr,
     MASS,
     openxlsx,
     readxl,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3

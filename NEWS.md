@@ -1,3 +1,15 @@
+# PCDStudio 1.1.0
+
+* Two vignettes: "Getting started with PCDStudio" (a complete scripted analysis of
+  the bundled FCI example) and "Validation and simulation" (agreement with CDM and
+  GDINA, and two simulation studies).
+* New exported functions for scripted analyses: `pcds_qmatrix_advanced_diagnostics()`,
+  `pcds_empirical_qval()`, `pcds_classification_uncertainty()` and `pcds_nested_lrt()`.
+* Example data: Force Concept Inventory responses from the SPHERE data set (CC BY 4.0)
+  and the Q-matrix of Le et al. (2025), in `inst/extdata`.
+* Validation result files in `inst/validation`.
+* GDINA engine: per-iteration console output is suppressed.
+
 # PCDStudio 1.0.3
 
 * GDINA engine: convergence is now read correctly. `GDINA::extract(fit, "convergence")`
