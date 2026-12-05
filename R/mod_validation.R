@@ -241,7 +241,7 @@ validation_server <- function(id, state, input, session) {
       eps_val <- as.numeric(input$pvaf_eps %||% 0.95)
       withProgress(message = "Computing Empirical Q-Matrix Validation (PVAF)", value = 0, {
         incProgress(0.3, detail = "Evaluating candidate attribute combinations")
-        pvaf_res <- pcds_empirical_qval(state$fit, eps = eps_val)
+        pvaf_res <- pcds_empirical_qval(state$fit, eps = eps_val, Q = state$Q, X = state$data)
         incProgress(0.9, detail = "Structuring modification suggestions")
         pvaf_rv(pvaf_res)
       })

@@ -121,12 +121,24 @@ pcds_generate_academic_html_report <- function(metadata, state, sections = 1:16,
     )
   }
 
+  # [PATCH 1.0.2] Classification accuracy is reported from the fit, never asserted.
+  tau_val <- tryCatch({
+    if (is.null(fit)) NA_real_ else {
+      u <- pcds_classification_uncertainty(fit)
+      as.numeric(u$summary$Value[grepl("tau_pattern", u$summary$Metric)][1])
+    }
+  }, error = function(e) NA_real_)
+  acc_sentence <- if (is.finite(tau_val)) {
+    if (lang == "id") sprintf("Estimasi akurasi klasifikasi tingkat pola sebesar %.3f.", tau_val)
+    else sprintf("Estimated pattern-level classification accuracy was %.3f.", tau_val)
+  } else ""
+
   # Section 2: Abstract
   if (2 %in% sections) {
     abs_text <- if (lang == "id") {
-      sprintf("Penelitian ini menyajikan analisis diagnostik kognitif komprehensif terhadap respon N = %d siswa pada asesmen fisika yang mengukur K = %d atribut kognitif melalui J = %d butir tes. Kalibrasi dilakukan menggunakan model %s dengan estimasi MML-EM. Hasil evaluasi model mengonfirmasi reliabilitas klasifikasi yang memadai dan mengungkap profil penguasaan atribut kelompok sebagai dasar perbaikan instruksional.", N, K, J, model_name)
+      sprintf("Penelitian ini menyajikan analisis diagnostik kognitif komprehensif terhadap respon N = %d siswa pada asesmen fisika yang mengukur K = %d atribut kognitif melalui J = %d butir tes. Kalibrasi dilakukan menggunakan model %s dengan estimasi MML-EM. %s", N, K, J, model_name, acc_sentence)
     } else {
-      sprintf("This empirical psychometric study presents a comprehensive cognitive diagnostic assessment of N = %d examinees completing a physics evaluation measuring K = %d latent attributes via J = %d items. Calibration was conducted under the %s framework utilizing MML-EM estimation. Empirical model evaluation corroborated high classification accuracy and identified strategic attribute mastery distributions for targeted instructional remediation.", N, K, J, model_name)
+      sprintf("This empirical psychometric study presents a comprehensive cognitive diagnostic assessment of N = %d examinees completing a physics evaluation measuring K = %d latent attributes via J = %d items. Calibration was conducted under the %s framework utilizing MML-EM estimation. %s", N, K, J, model_name, acc_sentence)
     }
     body_parts$s2 <- paste0(
       "<h2>", sec_meta$title[2], "</h2>\n",
@@ -142,9 +154,9 @@ pcds_generate_academic_html_report <- function(metadata, state, sections = 1:16,
   # Section 4: Data Preparation
   if (4 %in% sections) {
     prep_text <- if (lang == "id") {
-      "Data respon siswa diverifikasi melalui pemeriksaan integritas rentang nilai [0, 1]. Tidak ditemukan anomali varians nol pada butir maupun baris respon. Pola respon diskor secara dikotomi sesuai kunci jawaban baku asesmen fisika."
+      pcds_screening_sentence(dat, "id")
     } else {
-      "Student response matrices were screened for non-dichotomous values and boundary anomalies. No zero-variance items or uninformative response vectors were detected. Responses were binary scored in accordance with standardized physics rubrics."
+      pcds_screening_sentence(dat, "en")
     }
     body_parts$s4 <- paste0("<h2>", sec_meta$title[4], "</h2>\n<p>", prep_text, "</p>\n")
   }
@@ -592,4 +604,31 @@ pcds_generate_academic_report <- function(format = c("html", "docx", "pdf", "lat
     pdf = pcds_generate_academic_pdf_report(metadata, state, sections = sections, lang = lang, file = file),
     latex = pcds_generate_academic_latex_report(metadata, state, sections = sections, lang = lang, file = file)
   )
+}
+
+
+# [PATCH 1.0.2] Data-screening sentence computed from the data (replaces fixed text
+# that claimed no anomalies regardless of the data).
+pcds_screening_sentence <- function(dat, lang = c("en", "id")) {
+  lang <- match.arg(lang)
+  if (is.null(dat) || !NROW(dat)) return("")
+  X <- as.matrix(dat)
+  tot <- rowSums(X, na.rm = TRUE)
+  n0 <- sum(tot == 0); nJ <- sum(tot == ncol(X))
+  pv <- colMeans(X, na.rm = TRUE); nzv <- sum(pv %in% c(0, 1))
+  pats <- apply(X, 1, paste, collapse = "")
+  nz <- tot > 0
+  dup <- sum(nz & (duplicated(pats) | duplicated(pats, fromLast = TRUE)))
+  nmiss <- sum(!stats::complete.cases(X))
+  if (lang == "id") {
+    sprintf(paste("Matriks respon (N = %d, J = %d) diperiksa sebelum kalibrasi: %d peserta memiliki data hilang,",
+                  "%d peserta memperoleh skor 0, %d memperoleh skor sempurna, %d butir tidak bervariasi,",
+                  "dan %d baris berbagi pola respon bukan-nol yang identik dengan baris lain."),
+            nrow(X), ncol(X), nmiss, n0, nJ, nzv, dup)
+  } else {
+    sprintf(paste("The response matrix (N = %d, J = %d) was screened before calibration: %d examinees had missing data,",
+                  "%d had a total score of 0, %d had a perfect score, %d items had zero variance,",
+                  "and %d rows shared an identical non-zero response pattern with another row."),
+            nrow(X), ncol(X), nmiss, n0, nJ, nzv, dup)
+  }
 }

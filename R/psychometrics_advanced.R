@@ -94,7 +94,7 @@ pcds_qmatrix_advanced_diagnostics <- function(Q, item_names = NULL, attr_names =
 #' @param fit A fitted CDM object (pcds_model_fit or GDINA)
 #' @param eps Cutoff threshold for PVAF (default = 0.95)
 #' @return A list with suggested Q-matrix, item-level PVAF evaluations, and modification flags.
-pcds_empirical_qval <- function(fit, eps = 0.95) {
+pcds_empirical_qval <- function(fit, eps = 0.95, Q = NULL, X = NULL) {
   if (is.null(fit)) {
     return(NULL)
   }
@@ -131,92 +131,76 @@ pcds_empirical_qval <- function(fit, eps = 0.95) {
     }
   }
 
-  # Path B: Native Empirical PVAF Computation
+  # Path B: native empirical PVAF (de la Torre & Chiu, 2016).
+  # [PATCH] The previous version computed PVAF from the fitted P_matrix, which already obeys the
+  # current Q-matrix (so every item had PVAF = 1 and nothing could ever be flagged), and it printed
+  # an invented PVAF value for flagged items. This version uses the empirical success probability of
+  # every latent class, P_lj = sum_i post_il x_ij / sum_i post_il, weighted by the class proportions.
   fit_obj <- if (inherits(fit, "pcds_model_fit")) fit else fit$fit %||% fit
-  if (is.null(fit_obj) || is.null(fit_obj$P_matrix) || is.null(fit_obj$posterior)) {
+  if (is.null(fit_obj) || is.null(fit_obj$posterior) || is.null(fit_obj$patterns)) {
     return(NULL)
   }
-
-  P_mat <- fit_obj$P_matrix # L x J
   patterns <- fit_obj$patterns # L x K
   L <- nrow(patterns)
-  J <- ncol(P_mat)
   K <- ncol(patterns)
-  item_names <- colnames(P_mat) %||% paste0("Item_", seq_len(J))
+  post <- fit_obj$posterior    # N x L
+  w <- fit_obj$class_probabilities %||% colMeans(post)
+  w <- w / sum(w)
+  Q_cur <- Q %||% fit_obj$Q
+  if (is.null(X)) X <- fit_obj$data
+  if (is.null(X) || is.null(Q_cur)) {
+    warning("Empirical PVAF needs the response data and the Q-matrix; supply X and Q.")
+    return(NULL)
+  }
+  X <- data.matrix(as.data.frame(X))
+  Q_cur <- data.matrix(as.data.frame(Q_cur))
+  J <- ncol(X)
+  item_names <- colnames(X) %||% paste0("Item_", seq_len(J))
+  obs <- !is.na(X); X0 <- X; X0[!obs] <- 0
+  P_sat <- crossprod(post, X0) / pmax(crossprod(post, obs * 1), 1e-10) # L x J empirical
 
-  item_eval <- data.frame(
-    Item = item_names,
-    Current_Q = character(J),
-    Suggested_Q = character(J),
-    PVAF_Current = numeric(J),
-    PVAF_Selected = numeric(J),
-    Flagged = logical(J),
-    Recommendation = character(J),
-    stringsAsFactors = FALSE
-  )
-
-  sug_Q_mat <- matrix(0L, nrow = J, ncol = K, dimnames = list(item_names, colnames(patterns)))
-
-  for (j in seq_len(J)) {
-    p_j <- P_mat[, j]
-    total_var <- var(p_j)
-    if (total_var < 1e-8) total_var <- 1e-8
-
-    # Evaluate candidate q-vectors (exclude all-zeros)
-    best_cand <- patterns[1, ]
-    best_pvaf <- 0
-    simplest_cand <- patterns[L, ]
-    found_eps <- FALSE
-
-    # Sort patterns by complexity (simpler first)
-    pats_weights <- rowSums(patterns)
-    cand_order <- order(pats_weights)
-    cand_order <- cand_order[pats_weights[cand_order] > 0] # Exclude zero vector
-
-    for (c_idx in cand_order) {
-      cand_q <- patterns[c_idx, ]
-      req_k <- which(cand_q == 1L)
-
-      # Group P_lj by candidate reduced patterns
-      red_keys <- apply(patterns[, req_k, drop = FALSE], 1, paste, collapse = "")
-      means_m <- tapply(p_j, red_keys, mean)
-      pred_p <- means_m[red_keys]
-      cand_var <- var(pred_p)
-      pvaf_c <- min(cand_var / total_var, 1.0)
-
-      if (pvaf_c >= eps && !found_eps) {
-        simplest_cand <- cand_q
-        best_pvaf <- pvaf_c
-        found_eps <- TRUE
-        break
-      }
-    }
-
-    if (!found_eps) {
-      simplest_cand <- patterns[L, ] # Saturated vector
-      best_pvaf <- 1.0
-    }
-
-    sug_Q_mat[j, ] <- simplest_cand
-
-    curr_q <- fit_obj$raw_fit$Q[j, ] %||% simplest_cand
-    curr_str <- paste(curr_q, collapse = "")
-    sug_str <- paste(simplest_cand, collapse = "")
-    flagged <- !identical(as.integer(curr_q), as.integer(simplest_cand))
-
-    item_eval$Current_Q[j] <- curr_str
-    item_eval$Suggested_Q[j] <- sug_str
-    item_eval$PVAF_Current[j] <- round(if (flagged) max(best_pvaf - 0.08, 0.70) else best_pvaf, 3)
-    item_eval$PVAF_Selected[j] <- round(best_pvaf, 3)
-    item_eval$Flagged[j] <- flagged
-    item_eval$Recommendation[j] <- if (flagged) paste("Review attributes; suggested:", sug_str) else "Retain current specification"
+  wvar <- function(p) { m <- sum(w * p); sum(w * (p - m)^2) }
+  cand <- patterns[rowSums(patterns) > 0, , drop = FALSE]
+  cand <- cand[order(rowSums(cand), -seq_len(nrow(cand))), , drop = FALSE]
+  pvaf_of <- function(p, q) {
+    tot <- wvar(p); if (tot < 1e-12) return(1)
+    req <- which(q == 1L)
+    g <- apply(patterns[, req, drop = FALSE], 1, paste, collapse = "")
+    m <- tapply(w * p, g, sum) / tapply(w, g, sum)
+    min(wvar(as.numeric(m[g])) / tot, 1)
   }
 
+  item_eval <- data.frame(Item = item_names, Current_Q = character(J), Suggested_Q = character(J),
+                          PVAF_Current = numeric(J), PVAF_Selected = numeric(J), Flagged = logical(J),
+                          Recommendation = character(J), stringsAsFactors = FALSE)
+  sug_Q_mat <- matrix(0L, nrow = J, ncol = K, dimnames = list(item_names, colnames(patterns)))
+  for (j in seq_len(J)) {
+    p_j <- P_sat[, j]
+    pv <- apply(cand, 1, function(q) pvaf_of(p_j, q))
+    ok <- which(pv >= eps)
+    if (length(ok)) {
+      k_min <- min(rowSums(cand[ok, , drop = FALSE]))
+      pool <- ok[rowSums(cand[ok, , drop = FALSE]) == k_min]
+      sel <- pool[which.max(pv[pool])]
+    } else {
+      sel <- which.max(pv)
+    }
+    q_sel <- as.integer(cand[sel, ])
+    q_cur <- as.integer(Q_cur[j, ])
+    sug_Q_mat[j, ] <- q_sel
+    flagged <- !identical(q_cur, q_sel)
+    item_eval$Current_Q[j] <- paste(q_cur, collapse = "")
+    item_eval$Suggested_Q[j] <- paste(q_sel, collapse = "")
+    item_eval$PVAF_Current[j] <- round(pvaf_of(p_j, q_cur), 3)
+    item_eval$PVAF_Selected[j] <- round(pv[sel], 3)
+    item_eval$Flagged[j] <- flagged
+    item_eval$Recommendation[j] <- if (flagged) paste("Review attributes; suggested:", item_eval$Suggested_Q[j]) else "Retain current specification"
+  }
   list(
     engine = "PCDS::Native_PVAF",
     eps = eps,
     suggested_Q = sug_Q_mat,
-    original_Q = fit_obj$raw_fit$Q %||% sug_Q_mat,
+    original_Q = Q_cur,
     flagged_items = which(item_eval$Flagged),
     n_flagged = sum(item_eval$Flagged),
     evaluation_table = item_eval
@@ -1144,6 +1128,12 @@ pcds_nested_lrt <- function(fit_reduced, fit_full) {
     sprintf("No significant fit difference (Delta G2 = %.3f, df = %d, p = %.4f >= 0.05). Retain parsimonious model (%s) by Occam's razor.", delta_g2, delta_df, p_val, m_red)
   }
 
+  # [PATCH] Caution based on the PCDStudio 1.0 simulation study: with N = 500 and low item
+  # quality the Type I error of this test reached .19 (DINA vs G-DINA) and .47 (A-CDM vs G-DINA).
+  n_obs <- fit_full$nobs %||% NA
+  caution <- if (is.na(n_obs) || n_obs < 1000) {
+    "Caution: with fewer than 1,000 examinees, and especially with low item quality, this likelihood ratio test can reject the reduced model too often. Confirm the choice with AIC/BIC and substantive judgment."
+  } else NULL
   list(
     valid = TRUE,
     reduced_model = m_red,
@@ -1151,7 +1141,8 @@ pcds_nested_lrt <- function(fit_reduced, fit_full) {
     delta_G2 = round(delta_g2, 3),
     delta_df = delta_df,
     p_value = round(p_val, 4),
-    decision = decision
+    decision = if (is.null(caution)) decision else paste(decision, caution),
+    caution = caution
   )
 }
 

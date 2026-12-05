@@ -1,3 +1,28 @@
+# PCDStudio 1.0.2
+
+* Report generator: the data-preparation paragraph is now computed from the data
+  (missing data, zero and perfect scores, zero-variance items, duplicated non-zero
+  patterns). Earlier versions printed a fixed sentence stating that no anomalies
+  were found, whatever the data contained.
+* Report generator: the abstract now states the estimated pattern-level
+  classification accuracy from the fit, in place of a fixed sentence claiming high
+  accuracy.
+
+# PCDStudio 1.0.1
+
+* Empirical Q-matrix validation (PVAF) with the native engine was not
+  functional: it computed PVAF from model-implied probabilities that already
+  follow the current Q-matrix, so no item could ever be flagged, and it showed
+  an invented PVAF value for flagged items. It now follows de la Torre and Chiu
+  (2016), using the empirical success probabilities of the latent classes
+  weighted by the class proportions. (With the GDINA engine, `GDINA::Qval()`
+  is used as before.)
+* Native-engine fits now store the Q-matrix and the response data, which the
+  validation needs.
+* The nested likelihood ratio test now adds a caution when N < 1000, based on
+  the PCDStudio simulation study (inflated Type I error with small samples and
+  low item quality).
+
 # PCDStudio 1.0.0
 
 First release as an installable R package (previously distributed as the
