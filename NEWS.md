@@ -1,3 +1,9 @@
+# PCDStudio 1.1.1
+
+* Preparation for CRAN: functions that set a random seed now restore the user's
+  random number stream on exit; graphical parameters and the working directory are
+  restored on exit; shorter package title.
+
 # PCDStudio 1.1.0
 
 * Two vignettes: "Getting started with PCDStudio" (a complete scripted analysis of

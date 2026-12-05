@@ -241,6 +241,7 @@ research protocols and educational data privacy standards.
   zip_file <- normalizePath(zip_file, mustWork = FALSE)
   tar_bin <- Sys.which("tar")
   old_wd <- setwd(bundle_dir)
+  on.exit(setwd(old_wd), add = TRUE)
   all_top_entries <- list.files(".")
 
   zip_created <- FALSE

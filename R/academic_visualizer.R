@@ -27,7 +27,8 @@ pcds_draw_figure <- function(fig_type, state, lang = c("en", "id")) {
   K <- if (!is.null(Q)) ncol(Q) else 0
 
   # Setup standard APA margins and font family
-  par(mar = c(4.5, 4.5, 2.5, 1.5), family = "serif", cex.axis = 0.9, cex.lab = 1.0, font.lab = 2)
+  oldpar <- par(mar = c(4.5, 4.5, 2.5, 1.5), family = "serif", cex.axis = 0.9, cex.lab = 1.0, font.lab = 2)
+  on.exit(par(oldpar), add = TRUE)
 
   # Color Palette
   col_dark <- "#0F1E36"

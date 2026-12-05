@@ -512,6 +512,7 @@ pcds_generate_academic_docx_report <- function(metadata, state, sections = 1:16,
   file <- normalizePath(file, mustWork = FALSE)
   tar_bin <- Sys.which("tar")
   old_wd <- setwd(tmp_dir)
+  on.exit(setwd(old_wd), add = TRUE)
   system2(tar_bin, c("-a", "-c", "-f", file, "[Content_Types].xml", "_rels", "word"), invisible = TRUE)
   setwd(old_wd)
   unlink(tmp_dir, recursive = TRUE)

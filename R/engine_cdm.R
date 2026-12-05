@@ -1326,7 +1326,7 @@ pcds_fit_cdm <- function(dat, Q, model = c("DINA", "DINO", "G-DINA", "A-CDM", "L
   }
 
   if (use_gdina) {
-    set.seed(seed)
+    pcds_local_seed(seed)
     gdina_model_map <- c(
       DINA = "DINA",
       DINO = "DINO",

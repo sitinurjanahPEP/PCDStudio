@@ -421,3 +421,20 @@ pcds_person_mp <- function(result, n_person=NULL, n_attr=NULL) {
   }
   NULL
 }
+
+
+# [PATCH 1.1.1] Set a seed without leaving the user's random number stream changed.
+# Saves .Random.seed and registers its restoration in the calling function.
+pcds_local_seed <- function(seed, envir = parent.frame()) {
+  old <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+    get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
+  restore <- function() {
+    if (is.null(old)) {
+      if (exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+        rm(".Random.seed", envir = globalenv())
+    } else assign(".Random.seed", old, envir = globalenv())
+  }
+  do.call(on.exit, list(as.call(list(restore)), add = TRUE), envir = envir)
+  set.seed(seed)
+  invisible(NULL)
+}

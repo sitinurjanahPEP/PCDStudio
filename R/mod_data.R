@@ -12,7 +12,7 @@ simulate_dina_data <- function(n = 500, J = 20, K = 5,
             guessing + slipping < 1,
             prevalence > 0, prevalence < 1)
 
-  set.seed(seed)
+  pcds_local_seed(seed)
 
   Q <- matrix(0L, nrow = J, ncol = K)
   for (k in seq_len(K)) Q[k, k] <- 1L
@@ -72,7 +72,7 @@ simulate_dina_data <- function(n = 500, J = 20, K = 5,
 simulate_cdm_data <- function(n = 500, Q, model = c("DINA", "DINO", "G-DINA", "A-CDM", "LLM", "LCDM"),
                               item_params = NULL, prevalence = 0.55, seed = NULL) {
   model <- match.arg(model)
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) pcds_local_seed(seed)
 
   Q <- as.matrix(Q)
   J <- nrow(Q)
