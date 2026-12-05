@@ -3,8 +3,8 @@
   "upload_type": "software",
   "license": "MIT",
   "creators": [
-    {"name": "Nurjanah, Siti", "affiliation": "Universitas Negeri Yogyakarta"},
-    {"name": "Hadi, Samsul", "affiliation": "Universitas Negeri Yogyakarta"},
-    {"name": "Haryanto", "affiliation": "Universitas Negeri Yogyakarta"}
+    {"name": "Nurjanah, Siti", "affiliation": "Universitas Negeri Yogyakarta", "orcid": "0009-0006-0727-0830"},
+    {"name": "Hadi, Samsul", "affiliation": "Universitas Negeri Yogyakarta", "orcid": "0000-0003-3437-2542"},
+    {"name": "Haryanto", "affiliation": "Universitas Negeri Yogyakarta", "orcid": "0000-0003-3322-904X"}
   ]
 }
