@@ -1,0 +1,10 @@
+{
+  "title": "PCDStudio: A Point-and-Click R Shiny Application for Cognitive Diagnosis Modeling",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Nurjanah, Siti", "affiliation": "Universitas Negeri Yogyakarta"},
+    {"name": "Hadi, Samsul", "affiliation": "Universitas Negeri Yogyakarta"},
+    {"name": "Haryanto", "affiliation": "Universitas Negeri Yogyakarta"}
+  ]
+}
