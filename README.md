@@ -1,4 +1,7 @@
 # PCDStudio: Physics Cognitive Diagnostic Studio
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24855011.svg)](https://doi.org/10.5281/zenodo.24855011)
+
+Web version (no installation needed): https://pcdstudio.shinyapps.io/PCDStudio/
 
 PCDStudio is an R package with a Shiny application that guides researchers and
 teachers through a complete cognitive diagnostic assessment workflow:
