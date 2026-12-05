@@ -1364,7 +1364,13 @@ pcds_fit_cdm <- function(dat, Q, model = c("DINA", "DINO", "G-DINA", "A-CDM", "L
     npar <- tryCatch(as.integer(pcds_scalar(GDINA::extract(fit, "npar"))), error = function(e) NA_integer_)
     nobs <- tryCatch(as.integer(pcds_scalar(GDINA::extract(fit, "nobs"))), error = function(e) nrow(dat))
     nitr <- tryCatch(as.integer(pcds_scalar(GDINA::extract(fit, "nitr"))), error = function(e) NA_integer_)
-    conv <- tryCatch(identical(as.integer(pcds_scalar(GDINA::extract(fit, "convergence"))), 0L), error = function(e) TRUE)
+    # [PATCH 1.0.3] GDINA::extract(fit, "convergence") returns TRUE/FALSE (or NA when
+    # undetermined), not an integer code. Earlier versions tested for 0L, so every
+    # GDINA fit was reported as not converged. NA falls back to the iteration count.
+    conv <- tryCatch({
+      cv <- as.logical(pcds_scalar(GDINA::extract(fit, "convergence")))
+      if (length(cv) == 1 && !is.na(cv)) cv else (!is.na(nitr) && nitr < max_iter)
+    }, error = function(e) !is.na(nitr) && nitr < max_iter)
 
     # Person classifications & posteriors (standardised to GDINA's own pattern order)
     K <- ncol(Q); J <- ncol(dat)

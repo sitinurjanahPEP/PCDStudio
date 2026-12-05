@@ -1,3 +1,9 @@
+# PCDStudio 1.0.3
+
+* GDINA engine: convergence is now read correctly. `GDINA::extract(fit, "convergence")`
+  returns a logical value; earlier versions expected an integer code and therefore
+  labelled every GDINA fit as "not converged". Estimates were never affected.
+
 # PCDStudio 1.0.2
 
 * Report generator: the data-preparation paragraph is now computed from the data

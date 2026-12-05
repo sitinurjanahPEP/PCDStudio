@@ -1,7 +1,7 @@
 Package: PCDStudio
 Type: Package
 Title: Physics Cognitive Diagnostic Studio: A Shiny Workflow for Cognitive Diagnosis Modeling
-Version: 1.0.2
+Version: 1.0.3
 Authors@R: c(
     person("Siti", "Nurjanah", role = c("aut", "cre"),
            email = "siiitinurjanah@gmail.com"),
